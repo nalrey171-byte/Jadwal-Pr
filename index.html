@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskPro Enterprise - Manajemen Tugas Pelajar</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #1a1625, #2d2445);
+      --card-bg: #ffffff;
+      --text-main: #212529;
+      --text-muted: #6c757d;
+      --box-bg: #f8f7ff;
+      --box-border: #e5dbff;
+      --input-bg: #ffffff;
+      --input-border: #d0bfff;
+      --item-bg: #ffffff;
+      --item-border: #e9ecef;
+      --stat-bg: #f8f9fa;
+      --filter-bg: #f1f3f5;
+      --primary: #5f3dc4;
+      --primary-grad: linear-gradient(135deg, #6c5ce7, #4c35de);
+    }
+
+    body.dark-mode {
+      --bg-gradient: linear-gradient(135deg, #0d0b14, #171324);
+      --card-bg: #1e1b2e;
+      --text-main: #f1f3f5;
+      --text-muted: #adb5bd;
+      --box-bg: #26223b;
+      --box-border: #383254;
+      --input-bg: #161424;
+      --input-border: #48406b;
+      --item-bg: #26223b;
+      --item-border: #383254;
+      --stat-bg: #26223b;
+      --filter-bg: #161424;
+      --primary: #9775fa;
+      --primary-grad: linear-gradient(135deg, #7950f2, #5f3dc4);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 14px;
+      margin: 0;
+      color: var(--text-main);
+    }
+    .kartu {
+      background-color: var(--card-bg);
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+      width: 100%;
+      max-width: 430px;
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tanggal-badge {
+      background-color: rgba(108, 92, 231, 0.15);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-icon {
+      background-color: var(--stat-bg);
+      border: 1px solid var(--item-border);
+      color: var(--text-main);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header h3 {
+      color: var(--primary);
+      margin: 0 0 12px 0;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    /* BANNER PENGINGAT DEADLINE DEKAT */
+    .alert-reminder {
+      display: none;
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* NAVIGASI 3 TAB UTAMA */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background-color: var(--filter-bg);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .nav-btn.aktif {
+      background: var(--primary-grad);
+      color: white;
+      box-shadow: 0 2px 6px rgba(95, 61, 196, 0.3);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.aktif { display: block; }
+
+    /* STATISTIK & PROGRESS */
+    .grid-statistik {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .kotak-stat {
+      background-color: var(--stat-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .kotak-stat .angka { font-size: 15px; font-weight: bold; display: block; }
+    .kotak-stat .label { font-size: 10px; color: var(--text-muted); }
+    .stat-total .angka { color: var(--primary); }
+    .stat-selesai .angka { color: #10b981; }
+    .stat-belum .angka { color: #f59e0b; }
+    .stat-arsip .angka { color: #3b82f6; }
+
+    .progress-wrapper { margin-bottom: 14px; }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background-color: var(--filter-bg);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary-grad);
+      transition: width 0.3s ease;
+    }
+
+    /* FORM INPUT LENGKAP */
+    .form-box {
+      background-color: var(--box-bg);
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--box-border);
+      margin-bottom: 12px;
+    }
+    .mode-edit-banner {
+      display: none;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: bold;
+      color: #f59e0b;
+      margin-bottom: 8px;
+    }
+    .btn-batal-edit {
+      background: none;
+      border: none;
+      color: #fa5252;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .baris-dua {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    select, input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      font-family: inherit;
+    }
+    input[type="text"] { margin-bottom: 8px; font-size: 13.5px; }
+    textarea {
+      resize: vertical;
+      min-height: 52px;
+      margin-bottom: 8px;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn-tambah {
+      width: 100%;
+      background: var(--primary-grad);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-weight: bold;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-tambah.mode-simpan { background: linear-gradient(135deg, #f59e0b, #d97706); }
+
+    /* PENCARIAN & FILTER */
+    .search-box { margin-bottom: 8px; }
+    .search-box input { margin-bottom: 0; background-color: var(--stat-bg); }
+    .filter-group {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 12px;
+      background-color: var(--filter-bg);
+      padding: 4px;
+      border-radius: 9px;
+    }
+    .btn-filter {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px 0;
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-filter.aktif { background: var(--primary-grad); color: white; }
+
+    /* ITEM TUGAS */
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      background-color: var(--item-bg);
+      padding: 11px;
+      border-radius: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid var(--item-border);
+      border-left: 4px solid var(--primary);
+    }
+    li.prio-penting { border-left-color: #ef4444; }
+    li.prio-sedang  { border-left-color: #f59e0b; }
+    li.prio-santai  { border-left-color: #10b981; }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #6c5ce7;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .info-tugas { flex: 1; word-break: break-word; }
+    .judul-tugas { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .selesai .judul-tugas { text-decoration: line-through; color: var(--text-muted); }
+    .catatan-teks {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background-color: var(--stat-bg);
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      border-left: 2px solid var(--input-border);
+    }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 4px; }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background-color: rgba(108, 92, 231, 0.15);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .badge-deadline {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+    .dl-terlambat { background-color: #7f1d1d; color: #fff; }
+    .dl-hari-ini  { background-color: #ef4444; color: #fff; }
+    .dl-besok     { background-color: #f97316; color: #fff; }
+    .dl-aman      { background-color: #10b981; color: #fff; }
+
+    .aksi-btns { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .btn-aksi {
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-edit { background-color: rgba(245, 158, 11, 0.15); color: #d97706; }
+    .btn-arsip { background-color: rgba(59, 130, 246, 0.15); color: #2563eb; }
+    .btn-hapus { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+    /* TAB 2: KALENDER MINGGUAN & GRAFIK BATANG */
+    .section-card {
+      background-color: var(--box-bg);
+      border: 1px solid var(--box-border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 0 0 10px 0;
+    }
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .day-pill {
+      background-color: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 8px;
+      padding: 6px 2px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 10px;
+    }
+    .day-pill.aktif {
+      background: var(--primary-grad);
+      color: white;
+      border-color: transparent;
+    }
+    .day-pill .tgl-num { font-size: 12px; font-weight: bold; display: block; margin: 2px 0; }
+    .day-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #ef4444;
+    }
+    .day-pill.aktif .day-dot { background-color: #fff; }
+
+    /* GRAFIK BATANG CSS */
+    .chart-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      height: 110px;
+      padding-top: 15px;
+      gap: 6px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-val { font-size: 10px; font-weight: bold; color: var(--primary); margin-bottom: 3px; }
+    .bar-stick {
+      width: 100%;
+      max-width: 24px;
+      background: var(--primary-grad);
+      border-radius: 5px 5px 0 0;
+      min-height: 4px;
+      transition: height 0.4s ease;
+    }
+    .bar-day { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+    /* TAB 3: BACKUP & RESTORE */
+    .btn-data {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      font-size: 12.5px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-backup { background-color: #10b981; color: white; }
+    .btn-restore { background-color: #3b82f6; color: white; }
+    .btn-notif { background-color: #f59e0b; color: white; }
+    .kosong-info { text-align: center; color: var(--text-muted); font-size: 12.5px; padding: 18px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="kartu">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="tanggal-badge" id="tampilTanggal">Memuat...</div>
+      <div class="top-actions">
+        <button class="btn-icon" onclick="aktifkanNotifikasi()" title="Aktifkan Pengingat">🔔</button>
+        <button class="btn-icon" id="btnTheme" onclick="toggleDarkMode()" title="Ganti Tema">🌙</button>
+      </div>
+    </div>
+
+    <div class="header">
+      <h3>📝 TaskPro Student</h3>
+    </div>
+
+    <!-- PENGINGAT DEADLINE OTOMATIS -->
+    <div class="alert-reminder" id="boxReminder"></div>
+
+    <!-- NAVIGASI 3 TAB -->
+    <div class="nav-tabs">
+      <button class="nav-btn aktif" id="tabBtn-tugas" onclick="bukaTab('tugas')">📋 Tugas</button>
+      <button class="nav-btn" id="tabBtn-kalender" onclick="bukaTab('kalender')">📅 Jadwal & Grafik</button>
+      <button class="nav-btn" id="tabBtn-arsip" onclick="bukaTab('arsip')">🗄️ Arsip & Data</button>
+    </div>
+
+    <!-- ================= TAB 1: DAFTAR TUGAS ================= -->
+    <div class="tab-content aktif" id="tab-tugas">
+      <div class="grid-statistik">
+        <div class="kotak-stat stat-total"><span class="angka" id="statTotal">0</span><span class="label">Aktif</span></div>
+        <div class="kotak-stat stat-selesai"><span class="angka" id="statSelesai">0</span><span class="label">Selesai</span></div>
+        <div class="kotak-stat stat-belum"><span class="angka" id="statBelum">0</span><span class="label">Belum</span></div>
+        <div class="kotak-stat stat-arsip"><span class="angka" id="statArsip">0</span><span class="label">Diarsip</span></div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-info">
+          <span>Progres Tugas Aktif</span>
+          <span id="teksPersen">0%</span>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" id="barProgress"></div></div>
+      </div>
+
+      <!-- FORM INPUT / EDIT -->
+      <div class="form-box">
+        <div class="mode-edit-banner" id="bannerEdit">
+          <span>✏️ Mode Edit Tugas</span>
+          <button class="btn-batal-edit" onclick="batalEdit()">Batal</button>
+        </div>
+
+        <input type="text" id="inputTugas" placeholder="Judul tugas (misal: Latihan Soal Bab 3)...">
+
+        <div class="baris-dua">
+          <select id="mapel">
+            <option value="📐 Matematika">📐 Matematika</option>
+            <option value="🔬 IPA">🔬 IPA</option>
+            <option value="🌍 IPS">🌍 IPS</option>
+            <option value="💻 Informatika">💻 Informatika</option>
+            <option value="📖 B. Indonesia">📖 B. Indonesia</option>
+            <option value="🗣️ B. Inggris">🗣️ B. Inggris</option>
+            <option value="📌 Lainnya">📌 Lainnya</option>
+          </select>
+
+          <select id="prioritas">
+            <option value="Penting">🔴 Penting</option>
+            <option value="Sedang" selected>🟡 Sedang</option>
+            <option value="Santai">🟢 Santai</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <input type="date" id="inputDeadline" title="Tanggal Deadline">
+        </div>
+
+        <textarea id="inputCatatan" placeholder="Catatan detail: halaman buku, instruksi guru, atau link materi (opsional)..."></textarea>
+
+        <button class="btn-tambah" id="btnSubmit" onclick="simpanTugas()">+ Tambah Tugas</button>
+      </div>
+
+      <!-- SEARCH & FILTER -->
+      <div class="search-box">
+        <input type="text" id="inputCari" onkeyup="renderSemua()" placeholder="🔍 Cari nama tugas, mapel, atau catatan...">
+      </div>
+
+      <div class="filter-group">
+        <button class="btn-filter aktif" id="filter-semua" onclick="gantiFilter('semua')">Semua</button>
+        <button class="btn-filter" id="filter-belum" onclick="gantiFilter('belum')">Belum</button>
+        <button class="btn-filter" id="filter-selesai" onclick="gantiFilter('selesai')">Selesai</button>
+        <button class="btn-filter" id="filter-penting" onclick="gantiFilter('penting')">🔴 Penting</button>
+      </div>
+
+      <ul id="daftarTugas"></ul>
+    </div>
+
+    <!-- ================= TAB 2: KALENDER MINGGUAN & GRAFIK ================= -->
+    <div class="tab-content" id="tab-kalender">
+      <div class="section-card">
+        <h4 class="section-title">📅 Kalender Mingguan (Senin – Minggu)</h4>
+        <div class="week-grid" id="gridKalender"></div>
+        <div style="font-size: 11.5px; font-weight: bold; margin-bottom: 8px; color: var(--text-muted);" id="labelHariTerpilih">Tugas pada tanggal terpilih:</div>
+        <ul id="daftarTugasKalender"></ul>
+      </div>
+
+      <div class="section-card">
+        <h4 class="section-title">📊 Grafik Tugas Selesai (7 Hari Terakhir)</h4>
+        <div class="chart-box" id="grafikMingguan"></div>
+      </div>
+
+      <button class="btn-data btn-notif" onclick="aktifkanNotifikasi()">🔔 Tes & Aktifkan Notifikasi Pengingat</button>
+    </div>
+
+    <!-- ================= TAB 3: ARSIP & BACKUP DATA ================= -->
+    <div class="tab-content" id="tab-arsip">
+      <div class="section-card">
+        <h4 class="section-title">💾 Backup & Restore Data (JSON)</h4>
+        <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 0;">Simpan cadangan data tugasmu ke file JSON atau pulihkan kapan saja.</p>
+        <button class="btn-data btn-backup" onclick="backupJSON()">⬇️ Download Backup (.json)</button>
+        <button class="btn-data btn-restore" onclick="document.getElementById('fileRestore').click()">⬆️ Restore dari File (.json)</button>
+        <input type="file" id="fileRestore" accept=".json" style="display: none;" onchange="restoreJSON(event)">
+      </div>
+
+      <div class="section-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h4 class="section-title" style="margin: 0;">🗄️ Riwayat Tugas Diarsipkan</h4>
+          <button class="btn-aksi btn-hapus" onclick="hapusSemuaArsip()">Kosongkan</button>
+        </div>
+        <ul id="daftarArsip"></ul>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // 1. TANGGAL & TEMA DARK MODE
+    const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
+    document.getElementById("tampilTanggal").innerText = "📅 " + new Date().toLocaleDateString('id-ID', opsiTanggal);
+
+    if (localStorage.getItem("temaTaskStudent") === "dark") {
+      document.body.classList.add("dark-mode");
+      document.getElementById("btnTheme").innerText = "☀️";
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      let isDark = document.body.classList.contains("dark-mode");
+      document.getElementById("btnTheme").innerText = isDark ? "☀️" : "🌙";
+      localStorage.setItem("temaTaskStudent", isDark ? "dark" : "light");
+    }
+
+    // 2. DATA STATE
+    let daftarTugas = JSON.parse(localStorage.getItem("dataTugasStudent")) || [];
+    let filterAktif = "semua";
+    let idSedangDiedit = null;
+    let tanggalKalenderAktif = getTanggalLokalISO(new Date());
+
+    // Helper Tanggal Lokal YYYY-MM-DD (anti bug zona waktu)
+    function getTanggalLokalISO(dateObj) {
+      let y = dateObj.getFullYear();
+      let m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      let d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // 3. NAVIGASI TAB
+    function bukaTab(namaTab) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("aktif"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("aktif"));
+      document.getElementById("tab-" + namaTab).classList.add("aktif");
+      document.getElementById("tabBtn-" + namaTab).classList.add("aktif");
+      renderSemua();
+    }
+
+    // 4. TAMBAH & EDIT TUGAS
+    function simpanTugas() {
+      let teks = document.getElementById("inputTugas").value.trim();
+      let mapel = document.getElementById("mapel").value;
+      let prioritas = document.getElementById("prioritas").value;
+      let deadline = document.getElementById("inputDeadline").value;
+      let catatan = document.getElementById("inputCatatan").value.trim();
+
+      if (teks === "") {
+        alert("Judul tugas wajib diisi!");
+        return;
+      }
+
+      if (idSedangDiedit !== null) {
+        let idx = daftarTugas.findIndex(t => t.id === idSedangDiedit);
+        if (idx !== -1) {
+          daftarTugas[idx].teks = teks;
+          daftarTugas[idx].mapel = mapel;
+          daftarTugas[idx].prioritas = prioritas;
+          daftarTugas[idx].deadline = deadline;
+          daftarTugas[idx].catatan = catatan;
+        }
+        batalEdit();
+      } else {
+        daftarTugas.unshift({
+          id: Date.now(),
+          teks: teks,
+          mapel: mapel,
+          prioritas: prioritas,
+          deadline: deadline,
+          catatan: catatan,
+          selesai: false,
+          diarsipkan: false,
+          selesaiTanggal: null
+        });
+        resetForm();
+      }
+
+      simpanDanRender();
+    }
+
+    function resetForm() {
+      document.getElementById("inputTugas").value = "";
+      document.getElementById("inputDeadline").value = "";
+      document.getElementById("inputCatatan").value = "";
+      document.getElementById("prioritas").value = "Sedang";
+    }
+
+    function mulaiEdit(id) {
+      let t = daftarTugas.find(item => item.id === id);
+      if (!t) return;
+
+      idSedangDiedit = id;
+      document.getElementById("inputTugas").value = t.teks;
+      document.getElementById("mapel").value = t.mapel;
+      document.getElementById("prioritas").value = t.prioritas;
+      document.getElementById("inputDeadline").value = t.deadline || "";
+      document.getElementById("inputCatatan").value = t.catatan || "";
+
+      document.getElementById("bannerEdit").style.display = "flex";
+      let btn = document.getElementById("btnSubmit");
+      btn.innerText = "💾 Simpan Perubahan";
+      btn.classList.add("mode-simpan");
+      bukaTab('tugas');
+      document.getElementById("inputTugas").focus();
+    }
+
+    function batalEdit() {
+      idSedangDiedit = null;
+      resetForm();
+      document.getElementById("bannerEdit").style.display = "none";
+      let btn = document.getElementById("btnSubmit");
+      btn.innerText = "+ Tambah Tugas";
+      btn.classList.remove("mode-simpan");
+    }
+
+    function ubahStatus(id) {
+      let t = daftarTugas.find(item => item.id === id);
+      if (t) {
+        t.selesai = !t.selesai;
+        t.selesaiTanggal = t.selesai ? getTanggalLokalISO(new Date()) : null;
+      }
+      simpanDanRender();
+    }
+
+    function arsipkanTugas(id) {
+      let t = daftarTugas.find(item => item.id === id);
+      if (t) t.diarsipkan = true;
+      simpanDanRender();
+    }
+
+    function pulihkanArsip(id) {
+      let t = daftarTugas.find(item => item.id === id);
+      if (t) t.diarsipkan = false;
+      simpanDanRender();
+    }
+
+    function hapusTugas(id) {
+      if (idSedangDiedit === id) batalEdit();
+      daftarTugas = daftarTugas.filter(t => t.id !== id);
+      simpanDanRender();
+    }
+
+    function hapusSemuaArsip() {
+      if (confirm("Hapus permanen semua riwayat tugas yang diarsipkan?")) {
+        daftarTugas = daftarTugas.filter(t => !t.diarsipkan);
+        simpanDanRender();
+      }
+    }
+
+    function gantiFilter(jenis) {
+      filterAktif = jenis;
+      document.querySelectorAll(".btn-filter").forEach(btn => btn.classList.remove("aktif"));
+      document.getElementById("filter-" + jenis).classList.add("aktif");
+      renderSemua();
+    }
+
+    function simpanDanRender() {
+      localStorage.setItem("dataTugasStudent", JSON.stringify(daftarTugas));
+      renderSemua();
+    }
+
+    // 5. LOGIKA DEADLINE & PENGINGAT
+    function infoDeadline(tglString, sudahSelesai) {
+      if (!tglString) return null;
+      let hariIniStr = getTanggalLokalISO(new Date());
+      let d1 = new Date(hariIniStr);
+      let d2 = new Date(tglString);
+      let selisih = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      let p = tglString.split("-");
+      let tglFmt = `${p[2]}/${p[1]}/${p[0]}`;
+
+      if (sudahSelesai) return { kelas: "dl-aman", teks: `⏰ ${tglFmt}`, selisih };
+      if (selisih < 0) return { kelas: "dl-terlambat", teks: `🚨 Terlambat (${tglFmt})`, selisih };
+      if (selisih === 0) return { kelas: "dl-hari-ini", teks: `🔥 Hari Ini (${tglFmt})`, selisih };
+      if (selisih === 1) return { kelas: "dl-besok", teks: `⚠️ Besok (${tglFmt})`, selisih };
+      return { kelas: "dl-aman", teks: `⏰ ${selisih} hari lagi (${tglFmt})`, selisih };
+    }
+
+    function cekPengingat() {
+      let tugasMendesak = daftarTugas.filter(t => {
+        if (t.diarsipkan || t.selesai || !t.deadline) return false;
+        let dl = infoDeadline(t.deadline, false);
+        return dl && dl.selisih <= 1;
+      });
+
+      let box = document.getElementById("boxReminder");
+      if (tugasMendesak.length > 0) {
+        box.style.display = "block";
+        box.innerText = `⏰ Pengingat: Ada ${tugasMendesak.length} tugas yang deadline-nya hari ini, besok, atau terlambat!`;
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function aktifkanNotifikasi() {
+      if (!("Notification" in window)) {
+        alert("Browser HP ini tidak mendukung notifikasi pop-up, tapi pengingat banner di atas tetap aktif otomatis!");
+        return;
+      }
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          let mendesak = daftarTugas.filter(t => !t.diarsipkan && !t.selesai && t.deadline && infoDeadline(t.deadline, false).selisih <= 1);
+          let pesan = mendesak.length > 0 
+            ? `Kamu punya ${mendesak.length} tugas mendesak yang harus segera dikerjakan!` 
+            : "Notifikasi aktif! Semua tugas aman terkendali.";
+          new Notification("📝 TaskPro Student", { body: pesan });
+        } else {
+          alert("Izin notifikasi ditolak di pengaturan browser.");
+        }
+      });
+    }
+
+    // 6. KALENDER MINGGUAN (SENIN - MINGGU)
+    function renderKalenderMingguan() {
+      let grid = document.getElementById("gridKalender");
+      grid.innerHTML = "";
+
+      let hariIni = new Date();
+      let hariKe = hariIni.getDay(); // 0 = Minggu, 1 = Senin
+      let selisihKeSenin = hariKe === 0 ? -6 : 1 - hariKe;
+      let senin = new Date(hariIni);
+      senin.setDate(hariIni.getDate() + selisihKeSenin);
+
+      const namaHari = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+
+      for (let i = 0; i < 7; i++) {
+        let tgl = new Date(senin);
+        tgl.setDate(senin.getDate() + i);
+        let iso = getTanggalLokalISO(tgl);
+        let adaTugas = daftarTugas.some(t => !t.diarsipkan && t.deadline === iso);
+        let aktifClass = iso === tanggalKalenderAktif ? "aktif" : "";
+
+        grid.innerHTML += `
+          <div class="day-pill ${aktifClass}" onclick="pilihTanggalKalender('${iso}')">
+            <div>${namaHari[i]}</div>
+            <span class="tgl-num">${tgl.getDate()}</span>
+            ${adaTugas ? '<span class="day-dot"></span>' : '<span style="display:inline-block;height:5px;"></span>'}
+          </div>
+        `;
+      }
+
+      let p = tanggalKalenderAktif.split("-");
+      document.getElementById("labelHariTerpilih").innerText = `Daftar tugas deadline ${p[2]}/${p[1]}/${p[0]}:`;
+
+      let ulKal = document.getElementById("daftarTugasKalender");
+      let listTgl = daftarTugas.filter(t => !t.diarsipkan && t.deadline === tanggalKalenderAktif);
+
+      if (listTgl.length === 0) {
+        ulKal.innerHTML = "<div class='kosong-info'>Tidak ada jadwal tugas di tanggal ini.</div>";
+      } else {
+        ulKal.innerHTML = listTgl.map(t => buatHTMLItemTugas(t, false)).join("");
+      }
+    }
+
+    function pilihTanggalKalender(iso) {
+      tanggalKalenderAktif = iso;
+      renderKalenderMingguan();
+    }
+
+    // 7. GRAFIK STATISTIK MINGGUAN
+    function renderGrafikMingguan() {
+      let box = document.getElementById("grafikMingguan");
+      box.innerHTML = "";
+
+      const namaHariSingkat = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+      let data7Hari = [];
+      let maxTugas = 1;
+
+      for (let i = 6; i >= 0; i--) {
+        let d = new Date();
+        d.setDate(d.getDate() - i);
+        let iso = getTanggalLokalISO(d);
+        let jumlah = daftarTugas.filter(t => t.selesai && t.selesaiTanggal === iso).length;
+        if (jumlah > maxTugas) maxTugas = jumlah;
+        data7Hari.push({ hari: namaHariSingkat[d.getDay()], jumlah: jumlah });
+      }
+
+      data7Hari.forEach(item => {
+        let tinggiPersen = Math.round((item.jumlah / maxTugas) * 75);
+        box.innerHTML += `
+          <div class="bar-col">
+            <span class="bar-val">${item.jumlah}</span>
+            <div class="bar-stick" style="height: ${tinggiPersen + 5}px;"></div>
+            <span class="bar-day">${item.hari}</span>
+          </div>
+        `;
+      });
+    }
+
+    // 8. BACKUP & RESTORE JSON
+    function backupJSON() {
+      let dataStr = JSON.stringify(daftarTugas, null, 2);
+      let blob = new Blob([dataStr], { type: "application/json" });
+      let url = URL.createObjectURL(blob);
+      let a = document.createElement("a");
+      a.href = url;
+      a.download = `backup-tugas-${getTanggalLokalISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreJSON(event) {
+      let file = event.target.files[0];
+      if (!file) return;
+      let reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          let hasil = JSON.parse(e.target.result);
+          if (Array.isArray(hasil)) {
+            daftarTugas = hasil;
+            simpanDanRender();
+            alert("Data berhasil dipulihkan!");
+          } else {
+            alert("Format file JSON tidak valid.");
+          }
+        } catch (err) {
+          alert("Gagal membaca file backup.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 9. RENDER UTAMA
+    function buatHTMLItemTugas(item, modeArsip) {
+      let kelasSelesai = item.selesai ? "selesai" : "";
+      let statusCentang = item.selesai ? "checked" : "";
+      let kelasPrio = item.prioritas === "Penting" ? "prio-penting" : (item.prioritas === "Sedang" ? "prio-sedang" : "prio-santai");
+      let ikonPrio = item.prioritas === "Penting" ? "🔴" : (item.prioritas === "Sedang" ? "🟡" : "🟢");
+
+      let dl = infoDeadline(item.deadline, item.selesai);
+      let badgeDL = dl ? `<span class="badge-deadline ${dl.kelas}">${dl.teks}</span>` : "";
+      let catatanHTML = item.catatan ? `<div class="catatan-teks">📄 ${item.catatan}</div>` : "";
+
+      let tombolAksi = "";
+      if (modeArsip) {
+        tombolAksi = `
+          <button class="btn-aksi btn-arsip" onclick="pulihkanArsip(${item.id})">Pulihkan</button>
+          <button class="btn-aksi btn-hapus" onclick="hapusTugas(${item.id})">Hapus</button>
+        `;
+      } else {
+        tombolAksi = `
+          <button class="btn-aksi btn-edit" onclick="mulaiEdit(${item.id})">Edit</button>
+          ${item.selesai ? `<button class="btn-aksi btn-arsip" onclick="arsipkanTugas(${item.id})">Arsip</button>` : ""}
+          <button class="btn-aksi btn-hapus" onclick="hapusTugas(${item.id})">Hapus</button>
+        `;
+      }
+
+      return `
+        <li class="${kelasSelesai} ${kelasPrio}">
+          ${!modeArsip ? `<input type="checkbox" ${statusCentang} onchange="ubahStatus(${item.id})">` : ""}
+          <div class="info-tugas">
+            <div class="judul-tugas">${item.teks}</div>
+            ${catatanHTML}
+            <div class="meta-row">
+              <span class="badge">${item.mapel}</span>
+              <span class="badge">${ikonPrio} ${item.prioritas}</span>
+              ${badgeDL}
+            </div>
+          </div>
+          <div class="aksi-btns">${tombolAksi}</div>
+        </li>
+      `;
+    }
+
+    function renderSemua() {
+      cekPengingat();
+
+      let aktifList = daftarTugas.filter(t => !t.diarsipkan);
+      let arsipList = daftarTugas.filter(t => t.diarsipkan);
+
+      let total = aktifList.length;
+      let selesai = aktifList.filter(t => t.selesai).length;
+      let belum = total - selesai;
+      let persen = total === 0 ? 0 : Math.round((selesai / total) * 100);
+
+      document.getElementById("statTotal").innerText = total;
+      document.getElementById("statSelesai").innerText = selesai;
+      document.getElementById("statBelum").innerText = belum;
+      document.getElementById("statArsip").innerText = arsipList.length;
+      document.getElementById("teksPersen").innerText = persen + "%";
+      document.getElementById("barProgress").style.width = persen + "%";
+
+      // Filter & Pencarian
+      let kunci = document.getElementById("inputCari").value.toLowerCase();
+      let hasil = aktifList.filter(t => {
+        let okFilter = true;
+        if (filterAktif === "belum") okFilter = !t.selesai;
+        if (filterAktif === "selesai") okFilter = t.selesai;
+        if (filterAktif === "penting") okFilter = t.prioritas === "Penting";
+
+        let okCari = t.teks.toLowerCase().includes(kunci) || 
+                     t.mapel.toLowerCase().includes(kunci) || 
+                     (t.catatan && t.catatan.toLowerCase().includes(kunci));
+        return okFilter && okCari;
+      });
+
+      // Urutkan berdasarkan Deadline terdekat & Prioritas
+      const bobotPrio = { "Penting": 1, "Sedang": 2, "Santai": 3 };
+      hasil.sort((a, b) => {
+        if (a.selesai !== b.selesai) return a.selesai ? 1 : -1;
+        if (a.deadline && b.deadline && a.deadline !== b.deadline) return a.deadline.localeCompare(b.deadline);
+        if (a.deadline && !b.deadline) return -1;
+        if (!a.deadline && b.deadline) return 1;
+        return bobotPrio[a.prioritas] - bobotPrio[b.prioritas];
+      });
+
+      let ulTugas = document.getElementById("daftarTugas");
+      ulTugas.innerHTML = hasil.length === 0 
+        ? "<div class='kosong-info'>Tidak ada tugas aktif yang cocok.</div>" 
+        : hasil.map(t => buatHTMLItemTugas(t, false)).join("");
+
+      let ulArsip = document.getElementById("daftarArsip");
+      ulArsip.innerHTML = arsipList.length === 0 
+        ? "<div class='kosong-info'>Belum ada tugas yang diarsipkan.</div>" 
+        : arsipList.map(t => buatHTMLItemTugas(t, true)).join("");
+
+      renderKalenderMingguan();
+      renderGrafikMingguan();
+    }
+
+    renderSemua();
+  </script>
+
+</body>
+</html>
